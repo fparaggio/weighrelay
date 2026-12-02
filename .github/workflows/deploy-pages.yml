@@ -1,0 +1,64 @@
+name: Deploy site (GitHub Pages)
+
+# Builds the static site with the repository *variables* below (Settings → Secrets and variables →
+# Actions → Variables) and publishes web/.output/public to GitHub Pages. Skipped until
+# NUXT_PUBLIC_API_BASE is set, because the forms need a deployed API.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'shared/**'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.NUXT_PUBLIC_API_BASE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Generate static site
+        run: npm run generate
+        env:
+          NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
+          # Empty variables would override the defaults, so fall back explicitly.
+          NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL || 'https://weighrelay.com' }}
+          NUXT_PUBLIC_FIRST_PARTY_ANALYTICS: ${{ vars.NUXT_PUBLIC_FIRST_PARTY_ANALYTICS || 'always' }}
+          NUXT_PUBLIC_GA4_ID: ${{ vars.NUXT_PUBLIC_GA4_ID }}
+          NUXT_PUBLIC_GADS_ID: ${{ vars.NUXT_PUBLIC_GADS_ID }}
+          NUXT_PUBLIC_GADS_SIGNUP_LABEL: ${{ vars.NUXT_PUBLIC_GADS_SIGNUP_LABEL }}
+          NUXT_PUBLIC_GADS_PRICE_LABEL: ${{ vars.NUXT_PUBLIC_GADS_PRICE_LABEL }}
+          NUXT_PUBLIC_META_PIXEL_ID: ${{ vars.NUXT_PUBLIC_META_PIXEL_ID }}
+          NUXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NUXT_PUBLIC_TURNSTILE_SITE_KEY }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/.output/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

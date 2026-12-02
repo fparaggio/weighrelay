@@ -1,0 +1,6 @@
+# Copy to .dev.vars for `npm run dev:api`. Never commit the real file.
+ALLOWED_ORIGINS="http://localhost:3000,http://localhost:4173"
+ADMIN_USER="admin"
+ADMIN_PASSWORD="change-me-local-only"
+IP_HASH_SALT="local-dev-salt"
+# TURNSTILE_SECRET_KEY="1x0000000000000000000000000000000AA"
