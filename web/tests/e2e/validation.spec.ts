@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { experiment } from '../../../shared/src/experiment.config'
-import { interceptTrackers, rejectCookies } from './helpers'
+import { adminCsv, interceptTrackers, rejectCookies } from './helpers'
 
 const errors = experiment.signup.errors
 
@@ -19,6 +19,28 @@ test('compatibility step requires scale, Garmin device and phone', async ({ page
   await compat.getByText('Renpho', { exact: true }).click()
   await expect(compat.getByText(errors.requiredChoice)).toHaveCount(2)
   await expect(compat.getByText(experiment.compatibility.savedMessage)).toHaveCount(0)
+})
+
+test('compatibility errors remain visible and retry persists without email', async ({ page, request }) => {
+  await page.goto('/?utm_campaign=compat-retry')
+  await page.route('**/v1/responses', (route) => route.fulfill({ status: 503, json: { ok: false, error: 'server_error' } }))
+  const compat = page.locator('#compatibility')
+  await compat.getByText('Eufy', { exact: true }).click()
+  await compat.getByText('Venu', { exact: true }).click()
+  await compat.getByText('iPhone', { exact: true }).click()
+  await compat.getByText('Yes', { exact: true }).click()
+  await compat.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(compat.getByRole('alert')).toHaveText(errors.network)
+  await expect(compat.getByText(experiment.compatibility.savedMessage)).toHaveCount(0)
+  await expect(page).not.toHaveURL(/#pricing$/)
+  await page.unroute('**/v1/responses')
+  await compat.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(compat.getByText(experiment.compatibility.savedMessage)).toBeVisible()
+  await page.reload()
+  const rows = await adminCsv(request, '/v1/admin/responses.csv?include=responses')
+  expect(rows.find((row) => row.utm_campaign === 'compat-retry')).toMatchObject({
+    status: 'anonymous', email: '', scale_brand: 'eufy', problem_signal: 'yes', phone_os: 'iphone',
+  })
 })
 
 test('signup step validates devices, email and consent, and suggests email typos', async ({ page }) => {

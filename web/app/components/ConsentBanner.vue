@@ -47,7 +47,7 @@ function close() {
         </label>
         <label v-if="consent.hasAnalytics" class="flex cursor-pointer items-start gap-3">
           <input v-model="analytics" type="checkbox" name="consent_analytics" class="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-accent-700" />
-          <span><span class="font-semibold text-slate-900">{{ cfg.analyticsLabel }}</span> — {{ t(cfg.analyticsDescription) }}</span>
+          <span><span class="font-semibold text-slate-900">{{ cfg.analyticsLabel }}</span> — {{ t(cfg.analyticsDescription, { services: consent.analyticsServices }) }}</span>
         </label>
         <label v-if="consent.hasAds" class="flex cursor-pointer items-start gap-3">
           <input v-model="ads" type="checkbox" name="consent_ads" class="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-accent-700" />

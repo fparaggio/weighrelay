@@ -64,6 +64,16 @@ const base = {
 }
 
 describe('parseResponsePayload', () => {
+  it('accepts an omitted problem signal for older clients and validates explicit answers', () => {
+    const absent = parseResponsePayload(base)
+    expect(absent.ok && absent.value.answers.problem_signal).toBeNull()
+    for (const problem_signal of ['yes', 'somewhat', 'no']) {
+      const parsed = parseResponsePayload({ ...base, answers: { ...base.answers, problem_signal } })
+      expect(parsed.ok && parsed.value.answers.problem_signal).toBe(problem_signal)
+    }
+    expect(parseResponsePayload({ ...base, answers: { ...base.answers, problem_signal: 'maybe' } }))
+      .toEqual({ ok: false, error: 'invalid_problem_signal' })
+  })
   it('accepts a compatibility snapshot and dedupes lists', () => {
     const r = parseResponsePayload(base)
     expect(r.ok && r.value.answers.measurements).toEqual(['weight'])

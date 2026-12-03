@@ -31,7 +31,7 @@ usePageSeo({
       <ul>
         <li>
           <strong>Survey answers</strong>: your scale brand and model, Garmin device, smartphone type, country, current workaround,
-          the measurements you care about, your price answer and any comment. Answers are saved when you press “Save and continue” or
+          whether you experience the sync problem, the measurements you care about, your price answer and any comment. Answers are saved when you press “Save and continue” or
           pick a price, even if you don’t leave an email address. They are stored under a random ID that is created for each page load.
         </li>
         <li>
@@ -45,7 +45,7 @@ usePageSeo({
           whether you used a phone, tablet or computer, and your browser language.
         </li>
         <li>
-          <strong>Cookieless interaction counts</strong>: which sections were viewed and which buttons were used, tied to a random ID that
+          <strong>Interaction counts, only with analytics consent</strong>: which sections were viewed and which buttons were used, tied to a random ID that
           is new for every page view and is not linked to your email address or survey answers.
         </li>
         <li>
@@ -59,7 +59,7 @@ usePageSeo({
         <li>Evaluating demand, compatibility and pricing from survey answers and visit context: our legitimate interest in deciding whether to build the product (Art. 6(1)(f) GDPR).</li>
         <li>Emailing you about early access and whether your setup can be supported: your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time.</li>
         <li>Preventing spam and abuse: our legitimate interest in keeping the survey reliable (Art. 6(1)(f) GDPR).</li>
-        <li>Analytics and advertising cookies (Google Analytics, Google Ads, Meta Pixel, if enabled): only with your consent (Art. 6(1)(a) GDPR). See the <NuxtLink to="/cookies/">Cookie Policy</NuxtLink>.</li>
+        <li>First-party analytics and optional analytics/advertising tools (Google Analytics, Google Ads, Meta Pixel): only with your consent (Art. 6(1)(a) GDPR). See the <NuxtLink to="/cookies/">Cookie Policy</NuxtLink>.</li>
       </ul>
       <p>We don’t sell your data, we don’t use it for automated decisions about you, and we won’t add you to unrelated mailing lists.</p>
 

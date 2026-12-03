@@ -150,7 +150,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <section id="join" aria-labelledby="join-title" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+  <section id="join" aria-labelledby="join-title" class="survey-card">
     <p class="text-sm font-medium text-slate-500">{{ s.stepLabel }}</p>
     <h2 id="join-title" tabindex="-1" class="mt-1 text-2xl font-bold tracking-tight text-slate-950 focus:outline-none sm:text-3xl">
       {{ t(s.title) }}

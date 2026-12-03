@@ -35,6 +35,13 @@ jobs:
         run: npm run test:e2e
         env:
           CI: '1'
+      - name: Consent without vendor tags
+        working-directory: web
+        run: |
+          E2E_TRACKERS=off npx playwright test consent.spec.ts --grep first-party-only
+          E2E_TRACKERS=off E2E_ANALYTICS=off npx playwright test consent.spec.ts --grep first-party-only
+        env:
+          CI: '1'
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -83,11 +83,12 @@ describe('admin CSV export', () => {
     expect(daily).toContain('day,name,channel,geo_country,page_path,events,page_views')
     expect(daily).toMatch(/\d{4}-\d{2}-\d{2},page_view,reddit_ads,IT,\/,\d+,\d+/)
 
-    await call(post('/v1/responses', payload('compatibility', { answers: { ...payload('compatibility').answers, scale_brand: 'xiaomi' } })))
+    await call(post('/v1/responses', payload('compatibility', { answers: { ...payload('compatibility').answers, problem_signal: 'yes', scale_brand: 'xiaomi' } })))
     const summary = await (await call(adminGet('/v1/admin/summary.csv'))).text()
     expect(summary).toContain('section,value,count,signups')
     expect(summary).toMatch(/funnel_page_views,page_view,\d+/)
     expect(summary).toMatch(/scale_brand,xiaomi,\d+,\d+/)
+    expect(summary).toMatch(/problem_signal,yes,\d+,\d+/)
     expect(summary).toMatch(/measurements,weight,\d+,\d+/)
     expect((await call(adminGet('/v1/admin/events.csv?since=yesterday'))).status).toBe(400)
   })

@@ -14,6 +14,21 @@
 /* One restrained accent (teal). 700 is the darkest shade used for text/buttons: 5.5:1 on white. */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-canvas: #0c302b;
+  --color-surface: #f3f6f1;
+  --color-mist: #e7eee7;
+  --color-mint: #a4d5c6;
+  --color-slate-950: #182d27;
+  --color-slate-900: #243b33;
+  --color-slate-800: #344b42;
+  --color-slate-700: #43594f;
+  --color-slate-600: #51665c;
+  --color-slate-500: #62766a;
+  --color-slate-400: #829489;
+  --color-slate-300: #c5d2c8;
+  --color-slate-200: #dce5dc;
+  --color-slate-100: #eaf0e8;
+  --color-slate-50: #f3f6f1;
   --color-accent-50: #f0fdfa;
   --color-accent-100: #ccfbf1;
   --color-accent-200: #99f6e4;
@@ -39,7 +54,8 @@
   }
 
   body {
-    @apply bg-white font-sans text-slate-900 antialiased;
+    @apply bg-canvas font-sans text-slate-900 antialiased;
+    padding: clamp(8px, 2.4vw, 36px);
   }
 
   [id] {
@@ -56,13 +72,18 @@
 }
 
 @layer components {
+  .page-shell {
+    @apply mx-auto flex min-h-dvh max-w-[1480px] flex-col overflow-clip bg-surface;
+    border-radius: clamp(22px, 3vw, 40px);
+  }
+
   .container-page {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-9 lg:px-14;
   }
 
   .btn-primary,
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-center text-base font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-center text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
@@ -70,11 +91,16 @@
   }
 
   .btn-secondary {
-    @apply border border-slate-300 bg-white text-slate-900 hover:border-slate-400 hover:bg-slate-50;
+    @apply border border-slate-300 bg-transparent text-slate-900 hover:border-slate-500 hover:bg-white;
   }
 
   .eyebrow {
-    @apply text-sm font-semibold tracking-wide text-accent-700;
+    @apply text-xs leading-5 font-semibold tracking-[0.12em] text-accent-800 uppercase;
+  }
+
+  .survey-card {
+    @apply rounded-[1.75rem] border border-slate-200 bg-white p-5 sm:p-9;
+    box-shadow: 0 8px 32px rgb(12 48 43 / 0.025);
   }
 
   .field-input {

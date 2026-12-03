@@ -21,8 +21,12 @@ export interface SignupFields {
   turnstileToken: string | null
 }
 
+// Saves run only in the browser. Serialize snapshots so an older request cannot finish last.
+let pendingSave: Promise<ApiResult> = Promise.resolve({ ok: true })
+
 function emptyAnswers(): SurveyAnswers {
   return {
+    problem_signal: null,
     scale_brand: null,
     scale_model: null,
     garmin_device: null,
@@ -98,7 +102,9 @@ export function useSurvey() {
   }
 
   function save(stage: Stage, signup?: SignupFields): Promise<ApiResult> {
-    return postResponse(config.apiBase, payload(stage, signup))
+    const body = payload(stage, signup)
+    pendingSave = pendingSave.then(() => postResponse(config.apiBase, body))
+    return pendingSave
   }
 
   return { answers, priceOrder, prefillBrand, signedUp, devicesComplete, shufflePrices, setPrefillBrand, snapshot, save }

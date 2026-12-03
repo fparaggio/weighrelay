@@ -4,10 +4,12 @@ import { adminCsv, interceptTrackers, rejectCookies, uniqueEmail } from './helpe
 
 const LANDING = '/?utm_source=google&utm_medium=cpc&utm_campaign=e2e-campaign&utm_term=sync+xiaomi+garmin&utm_content=ad-a&gclid=SECRET-CLICK-ID'
 
-test('full funnel: devices → price → signup is persisted with attribution', async ({ page, request }) => {
+for (const accepted of [false, true]) test(`full funnel persists with attribution, analytics ${accepted ? 'accepted' : 'rejected'}`, async ({ page, request }) => {
   const trackerRequests = await interceptTrackers(page)
-  await page.goto(LANDING)
-  await rejectCookies(page)
+  const campaign = `e2e-campaign-${accepted ? 'accepted' : 'rejected'}`
+  await page.goto(LANDING.replace('e2e-campaign', campaign))
+  if (accepted) await page.getByRole('button', { name: 'Accept all' }).click()
+  else await rejectCookies(page)
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(experiment.hero.headline)
   await page.getByRole('link', { name: 'Get early access — €9.99 one-time' }).first().click()
@@ -19,6 +21,7 @@ test('full funnel: devices → price → signup is persisted with attribution', 
   await compat.getByText('Forerunner', { exact: true }).click()
   await compat.getByText('Android', { exact: true }).click()
   await compat.getByLabel('Country').selectOption('IT')
+  await compat.getByText('Somewhat', { exact: true }).click()
   await compat.getByText('I enter it manually').click()
   await compat.getByText('Weight', { exact: true }).click()
   await compat.getByText('Body fat', { exact: true }).click()
@@ -47,7 +50,7 @@ test('full funnel: devices → price → signup is persisted with attribution', 
   const email = uniqueEmail('funnel')
   await join.getByLabel('Email address').fill(email.toUpperCase())
   await join.getByLabel('Anything else we should know?').fill('Mostly care about body fat.')
-  await join.getByRole('checkbox', { name: /Email me about WeighRelay/ }).check()
+  await join.getByRole('checkbox', { name: /Email me about/ }).check()
   await join.getByRole('button', { name: 'Join the early access list' }).click()
 
   const confirmation = page.getByTestId('signup-confirmation')
@@ -61,6 +64,7 @@ test('full funnel: devices → price → signup is persisted with attribution', 
   expect(row, 'signup row in admin CSV').toBeTruthy()
   expect(row).toMatchObject({
     status: 'signup',
+    problem_signal: 'somewhat',
     contact_consent: '1',
     consent_text_version: experiment.signup.consentTextVersion,
     scale_brand: 'xiaomi',
@@ -77,7 +81,7 @@ test('full funnel: devices → price → signup is persisted with attribution', 
     channel: 'google_ads',
     utm_source: 'google',
     utm_medium: 'cpc',
-    utm_campaign: 'e2e-campaign',
+    utm_campaign: campaign,
     utm_term: 'sync xiaomi garmin',
     utm_content: 'ad-a',
     click_id_type: 'gclid',
@@ -91,29 +95,32 @@ test('full funnel: devices → price → signup is persisted with attribution', 
   expect(row!.price_order.split(';')).toHaveLength(5)
   expect(rows.some((r) => Object.values(r).some((v) => v.includes('SECRET-CLICK-ID')))).toBe(false)
 
-  // Cookieless funnel events were recorded for this visit.
-  await expect
-    .poll(async () => {
-      const events = await adminCsv(request, '/v1/admin/events.csv?mode=raw')
-      return new Set(events.filter((e) => e.utm_campaign === 'e2e-campaign').map((e) => e.name))
-    })
-    .toEqual(
-      new Set([
-        'page_view',
-        'consent_choice',
-        'hero_cta_click',
-        'compatibility_section_view',
-        'compatibility_form_start',
-        'compatibility_form_submit',
-        'pricing_section_view',
-        'price_option_selected',
-        'email_form_start',
-        'email_signup',
-        'scroll_50',
-        'scroll_90',
-      ]),
-    )
-
-  // Rejected consent: no Google/Meta request was even attempted.
-  expect(trackerRequests).toEqual([])
+  if (accepted) {
+    await expect
+      .poll(async () => {
+        const events = await adminCsv(request, '/v1/admin/events.csv?mode=raw')
+        return new Set(events.filter((e) => e.utm_campaign === campaign).map((e) => e.name))
+      })
+      .toEqual(
+        new Set([
+          'page_view',
+          'consent_choice',
+          'hero_cta_click',
+          'compatibility_section_view',
+          'compatibility_form_start',
+          'compatibility_form_submit',
+          'pricing_section_view',
+          'price_option_selected',
+          'pricing_response_saved',
+          'email_form_start',
+          'email_signup',
+          'scroll_50',
+          'scroll_90',
+        ]),
+      )
+  } else {
+    const events = await adminCsv(request, '/v1/admin/events.csv?mode=raw')
+    expect(events.filter((e) => e.utm_campaign === campaign)).toEqual([])
+    expect(trackerRequests).toEqual([])
+  }
 })

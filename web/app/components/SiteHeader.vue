@@ -6,11 +6,11 @@ const link = (hash: string) => (onLanding.value ? hash : `/${hash}`)
 </script>
 
 <template>
-  <header class="border-b border-slate-100 bg-white">
-    <div class="container-page flex h-16 items-center justify-between gap-4">
+  <header class="bg-surface">
+    <div class="container-page flex h-20 items-center justify-between gap-4 sm:h-24">
       <NuxtLink to="/" class="flex items-center gap-2.5 rounded-lg" :aria-label="t(experiment.nav.ariaHome)">
         <BrandMark class="size-8" />
-        <span class="text-lg font-semibold tracking-tight text-slate-900">{{ experiment.product.name }}</span>
+        <span class="text-xl font-semibold tracking-tight text-slate-900">{{ experiment.product.name }}</span>
       </NuxtLink>
       <nav aria-label="Main" class="flex items-center gap-1 sm:gap-2">
         <a
@@ -27,7 +27,7 @@ const link = (hash: string) => (onLanding.value ? hash : `/${hash}`)
           target="#early-access"
           variant="plain"
           :params="{ location: 'header' }"
-          class="ml-1 inline-flex min-h-10 items-center rounded-lg bg-accent-50 px-3.5 text-sm font-semibold text-accent-800 hover:bg-accent-100"
+          class="ml-1 inline-flex min-h-11 items-center rounded-full bg-accent-700 px-5 text-sm font-semibold text-white hover:bg-accent-800"
           >{{ experiment.nav.cta }}</CtaLink
         >
       </nav>

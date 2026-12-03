@@ -12,6 +12,7 @@ const RESPONSE_COLUMNS = [
   'email',
   'contact_consent',
   'consent_text_version',
+  'problem_signal',
   'scale_brand',
   'scale_model',
   'garmin_device',
@@ -55,6 +56,8 @@ const RESPONSE_FILTERS: Record<string, string> = {
 }
 
 const SUMMARY_DIMENSIONS = [
+  'experiment_id',
+  'problem_signal',
   'channel',
   'scale_brand',
   'garmin_device',

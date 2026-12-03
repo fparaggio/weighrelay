@@ -4,15 +4,13 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-25",
   "observability": { "enabled": true },
-  // Serves the API on https://weighrelay-api.<your-subdomain>.workers.dev. To use api.weighrelay.com
-  // instead (the zone must be on Cloudflare), uncomment the route and set NUXT_PUBLIC_API_BASE accordingly.
-  // "routes": [{ "pattern": "api.weighrelay.com", "custom_domain": true }],
+  // Serves the API at https://api.weighrelay.com (the domain's zone must be active in Cloudflare).
+  "routes": [{ "pattern": "api.weighrelay.com", "custom_domain": true }],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "weighrelay",
-      // Replace with the id printed by `npx wrangler d1 create weighrelay`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "57cd2522-8aaf-4827-8ab3-d354a2b8149e",
       "migrations_dir": "migrations"
     }
   ],

@@ -15,6 +15,8 @@ useSectionView(section, 'compatibility_section_view')
 const errors = reactive<Record<DeviceField, string | null>>({ scale_brand: null, garmin_device: null, phone_os: null })
 const groups = reactive<Partial<Record<DeviceField, InstanceType<typeof ChoiceGroup> | null>>>({})
 const saved = ref(false)
+const saving = ref(false)
+const saveError = ref<string | null>(null)
 
 const countries = ref<{ suggested: CountryOption[]; all: CountryOption[] } | null>(null)
 onMounted(() => {
@@ -26,6 +28,7 @@ const modelPlaceholder = computed(() =>
 )
 
 function onStart() {
+  saved.value = false
   trackOncePerPage('compatibility_form_start')
 }
 
@@ -35,10 +38,20 @@ function clearError(field: DeviceField) {
 }
 
 async function onSubmit() {
+  if (saving.value) return
+  saved.value = false
+  saveError.value = null
   const missing = (['scale_brand', 'garmin_device', 'phone_os'] as const).filter((field) => !answers.value[field])
   for (const field of missing) errors[field] = experiment.signup.errors.requiredChoice
   if (missing.length) {
     groups[missing[0]!]?.focus()
+    return
+  }
+  saving.value = true
+  const result = await save('compatibility')
+  saving.value = false
+  if (!result.ok) {
+    saveError.value = result.error === 'rate_limited' ? experiment.signup.errors.rateLimited : experiment.signup.errors.network
     return
   }
   saved.value = true
@@ -48,18 +61,17 @@ async function onSubmit() {
     phone_os: answers.value.phone_os!,
   })
   emit('done')
-  // Moving on doesn't wait for the network; the signup step re-sends the full snapshot anyway.
-  void save('compatibility')
 }
 </script>
 
 <template>
-  <section id="compatibility" ref="section" aria-labelledby="compatibility-title" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+  <section id="compatibility" ref="section" aria-labelledby="compatibility-title" class="survey-card">
     <p class="text-sm font-medium text-slate-500">{{ c.stepLabel }}</p>
     <h2 id="compatibility-title" class="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{{ t(c.title) }}</h2>
     <p class="mt-2 text-slate-600">{{ t(c.intro) }}</p>
 
-    <form class="mt-8 grid gap-8" novalidate @submit.prevent="onSubmit" @input="onStart">
+    <form class="mt-8" novalidate @submit.prevent="onSubmit" @input="onStart">
+      <fieldset :disabled="saving" class="grid min-w-0 gap-8">
       <ChoiceGroup
         :ref="(el) => (groups.scale_brand = el as InstanceType<typeof ChoiceGroup>)"
         v-model:value="answers.scale_brand"
@@ -111,6 +123,14 @@ async function onSubmit() {
       />
 
       <div class="grid gap-8 border-t border-slate-100 pt-8">
+        <ChoiceGroup
+          v-model:value="answers.problem_signal"
+          name="problem_signal"
+          :legend="c.labels.problemSignal"
+          :options="c.options.problemSignals"
+          :optional-label="c.labels.optional"
+          @change="onStart"
+        />
         <div>
           <label for="country" class="text-base font-semibold text-slate-900">
             {{ c.labels.country }} <span class="ml-1 text-sm font-normal text-slate-500">({{ c.labels.optional }})</span>
@@ -151,7 +171,7 @@ async function onSubmit() {
 
       <div>
         <button type="submit" class="btn-primary w-full sm:w-auto">
-          {{ c.submitLabel }}
+          {{ saving ? experiment.earlyAccess.savingLabel : c.submitLabel }}
           <AppIcon name="arrow" class="size-5" />
         </button>
         <p class="mt-3 text-sm text-slate-600" role="status">
@@ -160,7 +180,9 @@ async function onSubmit() {
             {{ t(c.savedMessage) }}
           </span>
         </p>
+        <p v-if="saveError" role="alert" class="field-error">{{ saveError }}</p>
       </div>
+      </fieldset>
     </form>
   </section>
 </template>

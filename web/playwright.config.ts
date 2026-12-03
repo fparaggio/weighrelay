@@ -9,11 +9,12 @@ export const ADMIN = { username: 'admin', password: 'e2e-admin-password-123' }
 const buildEnv = {
   NUXT_PUBLIC_API_BASE: API,
   NUXT_PUBLIC_SITE_URL: SITE,
-  NUXT_PUBLIC_GA4_ID: 'G-TEST000000',
-  NUXT_PUBLIC_GADS_ID: 'AW-000000000',
+  NUXT_PUBLIC_GA4_ID: process.env.E2E_TRACKERS === 'off' ? '' : 'G-TEST000000',
+  NUXT_PUBLIC_GADS_ID: process.env.E2E_TRACKERS === 'off' ? '' : 'AW-000000000',
   NUXT_PUBLIC_GADS_SIGNUP_LABEL: 'e2eSignup',
   NUXT_PUBLIC_GADS_PRICE_LABEL: 'e2ePrice',
-  NUXT_PUBLIC_META_PIXEL_ID: '000000000000000',
+  NUXT_PUBLIC_META_PIXEL_ID: process.env.E2E_TRACKERS === 'off' ? '' : '000000000000000',
+  NUXT_PUBLIC_FIRST_PARTY_ANALYTICS: process.env.E2E_ANALYTICS ?? 'consent',
 }
 
 const apiVars = [

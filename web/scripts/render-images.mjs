@@ -30,15 +30,14 @@ body { font-family: Inter, sans-serif; color: #020617; -webkit-font-smoothing: a
 `
 
 const og = `<!doctype html><html><head><style>${css}
-.page { width: 1200px; height: 630px; background: #fff; display: flex; gap: 56px; padding: 64px 72px; position: relative; }
-.page::after { content: ''; position: absolute; inset: auto 0 0 0; height: 10px; background: #0f766e; }
+.page { width: 1200px; height: 630px; background: #f3f6f1; display: flex; gap: 56px; padding: 40px 50px; border: 24px solid #0c302b; position: relative; }
 .left { flex: 1 1 0; display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
-h1 { margin-top: 44px; font-size: 60px; line-height: 1.06; font-weight: 800; letter-spacing: -0.035em; }
+h1 { margin-top: 35px; font-size: 58px; line-height: 1.04; font-weight: 650; letter-spacing: -0.045em; color: #182d27; }
 h1 span { color: #0f766e; }
-p { margin-top: 22px; font-size: 23px; line-height: 1.4; color: #475569; }
+p { margin-top: 22px; font-size: 19px; line-height: 1.5; color: #51665c; }
 .chip { margin-top: auto; align-self: flex-start; font-size: 19px; font-weight: 600; color: #115e59; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 999px; padding: 9px 18px; }
-.right { width: 410px; display: flex; flex-direction: column; justify-content: center; gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 30px; padding: 22px; }
+.right { width: 345px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; background: #a4d5c6; border-radius: 36px; padding: 24px; }
 .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 20px 22px; box-shadow: 0 1px 2px rgb(15 23 42 / 0.06); }
 .label { font-size: 17px; font-weight: 500; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
 .weight { margin-top: 8px; font-size: 52px; font-weight: 800; letter-spacing: -0.03em; }
@@ -49,18 +48,18 @@ p { margin-top: 22px; font-size: 23px; line-height: 1.4; color: #475569; }
 </style></head><body><div class="page">
   <div class="left">
     <div class="brand">${mark(44, 9)} ${escape(experiment.product.name)}</div>
-    <h1>Your smart scale.<br>Your Garmin.<br><span>Finally in sync.</span></h1>
-    <p>Weight and body composition from Xiaomi, Renpho, Eufy, Withings and other scales — in Garmin Connect.</p>
+    <h1>${experiment.hero.headline.split(/(?<=\.)\s+/).map((line, i, lines) => i === lines.length - 1 ? `<span>${escape(line)}</span>` : `${escape(line)}<br>`).join('')}</h1>
+    <p>${escape(experiment.hero.subtitle)}</p>
     <div class="chip">Concept in validation · Early access list open</div>
   </div>
   <div class="right">
     <div class="card">
-      <div class="label">Your smart scale <span>07:12</span></div>
+      <div class="label">Your smart scale</div>
       <div class="weight">78.4<small>kg</small></div>
     </div>
     <div class="relay">→ ${escape(experiment.product.name)} →</div>
     <div class="card">
-      <div class="label">Garmin Connect <span class="ok">✓ 78.4 kg</span></div>
+      <div class="label">Proposed data view</div>
       <svg viewBox="-4 -6 ${w + 8} ${h + 12}" width="100%" style="margin-top:14px;overflow:visible">
         <path d="${line} L${w} ${h} L0 ${h} Z" fill="#14b8a6" fill-opacity="0.12"/>
         <path d="${line}" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>

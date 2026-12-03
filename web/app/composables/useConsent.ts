@@ -40,13 +40,15 @@ export function useConsent() {
   const bannerOpen = useState('consent-banner-open', () => false)
   const preferencesOpen = useState('consent-preferences-open', () => false)
 
-  const hasAnalytics = Boolean(config.ga4Id)
+  const hasFirstParty = config.firstPartyAnalytics === 'consent'
+  const hasAnalytics = hasFirstParty || Boolean(config.ga4Id)
   const hasAds = Boolean(config.gadsId || config.metaPixelId)
   /** The banner is only needed when at least one consent-based tracker is configured. */
   const enabled = hasAnalytics || hasAds
 
   const adServiceNames = [config.gadsId && 'Google Ads', config.metaPixelId && 'Meta Pixel'].filter(Boolean) as string[]
-  const services = listServices([...(hasAnalytics ? ['Google Analytics'] : []), ...adServiceNames])
+  const analyticsServices = listServices([...(hasFirstParty ? ['our first-party counter'] : []), ...(config.ga4Id ? ['Google Analytics'] : [])])
+  const services = listServices([...(analyticsServices ? [analyticsServices] : []), ...adServiceNames])
   const adServices = listServices(adServiceNames)
 
   /**
@@ -69,7 +71,6 @@ export function useConsent() {
     choice.value = next
     bannerOpen.value = false
     preferencesOpen.value = false
-    track('consent_choice', { analytics: next.analytics, ads: next.ads })
     const withdrawn = previous && ((previous.analytics && !next.analytics) || (previous.ads && !next.ads))
     if (withdrawn) {
       clearTrackingCookies()
@@ -77,6 +78,7 @@ export function useConsent() {
       return
     }
     applyConsent(next)
+    track('consent_choice', { analytics: next.analytics, ads: next.ads })
   }
 
   function openSettings(): void {
@@ -92,6 +94,7 @@ export function useConsent() {
     hasAnalytics,
     hasAds,
     services,
+    analyticsServices,
     adServices,
     init,
     save,

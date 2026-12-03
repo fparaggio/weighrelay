@@ -22,3 +22,20 @@ test('mobile: hero CTA is above the fold and the sticky CTA appears once the her
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 })
+
+test('redesign fits narrow, tablet and desktop viewports with reduced motion', async ({ page }) => {
+  await interceptTrackers(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await rejectCookies(page)
+  for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    const cta = await page.locator('#hero a').first().boundingBox()
+    const visual = await page.locator('#hero figure').boundingBox()
+    expect(cta).not.toBeNull()
+    expect(visual).not.toBeNull()
+    if (width < 1024) expect(cta!.y + cta!.height).toBeLessThan(visual!.y)
+    await expect(page.locator('#hero figcaption')).toHaveText(experiment.hero.visualCaption)
+  }
+})

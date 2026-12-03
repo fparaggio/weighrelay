@@ -45,7 +45,7 @@ describe('routing and CORS', () => {
 
 describe('POST /v1/responses', () => {
   it('upserts partial answers by response id and keeps first-touch attribution', async () => {
-    const first = payload('compatibility')
+    const first = payload('compatibility', { answers: { ...payload('compatibility').answers, problem_signal: 'somewhat' } })
     expect(await (await call(post('/v1/responses', first))).json()).toEqual({ ok: true })
 
     const priced = {
@@ -60,6 +60,7 @@ describe('POST /v1/responses', () => {
     expect(saved).toMatchObject({
       status: 'anonymous',
       last_stage: 'pricing',
+      problem_signal: 'somewhat',
       scale_brand: 'renpho',
       garmin_device: 'forerunner',
       phone_os: 'android',
@@ -92,7 +93,7 @@ describe('POST /v1/responses', () => {
     const original = signup('repeat@example.com')
     await call(post('/v1/responses', original))
     const again = signup('Repeat@example.com', {
-      answers: { ...original.answers, garmin_device: 'fenix', price_choice: 'p1999', price_amount_cents: 1999, price_currency: 'EUR' },
+      answers: { ...original.answers, problem_signal: 'yes', garmin_device: 'fenix', price_choice: 'p1999', price_amount_cents: 1999, price_currency: 'EUR' },
       comment: 'Second visit',
     })
     expect(await (await call(post('/v1/responses', again))).json()).toEqual({ ok: true })
@@ -100,6 +101,7 @@ describe('POST /v1/responses', () => {
     expect(await row(original.response_id)).toMatchObject({
       status: 'signup',
       signup_count: 2,
+      problem_signal: 'yes',
       garmin_device: 'fenix',
       price_choice: 'p1999',
       comment: 'Second visit',

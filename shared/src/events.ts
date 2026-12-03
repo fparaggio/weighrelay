@@ -7,6 +7,7 @@ export const TRACKED_EVENTS = [
   'compatibility_form_submit',
   'pricing_section_view',
   'price_option_selected',
+  'pricing_response_saved',
   'email_form_start',
   'email_signup',
   'scroll_50',

@@ -16,10 +16,11 @@ function goTo(id: string) {
 </script>
 
 <template>
-  <section id="early-access" aria-labelledby="early-access-title" class="border-t border-slate-100 bg-slate-50 py-16 sm:py-20">
+  <section id="early-access" aria-labelledby="early-access-title" class="border-t border-slate-200 bg-mist/70 py-16 sm:py-24">
     <div class="container-page max-w-3xl">
       <p id="early-access-title" class="eyebrow">{{ t(experiment.earlyAccess.title) }}</p>
       <p class="mt-2 text-lg text-slate-700">{{ t(experiment.earlyAccess.intro) }}</p>
+      <p class="mt-3 max-w-xl text-sm leading-6 text-slate-600">{{ t(experiment.earlyAccess.partialNotice) }}</p>
       <div class="mt-8 grid gap-6">
         <CompatibilityStep @done="goTo('pricing')" />
         <PricingStep @done="goTo('join')" />

@@ -3,6 +3,10 @@ import tailwindcss from '@tailwindcss/vite'
 import { experiment } from '../shared/src/experiment.config'
 
 const sharedEntry = fileURLToPath(new URL('../shared/src/index.ts', import.meta.url))
+const firstPartyAnalytics = process.env.NUXT_PUBLIC_FIRST_PARTY_ANALYTICS ?? 'consent'
+if (!['consent', 'off'].includes(firstPartyAnalytics)) {
+  throw new Error('NUXT_PUBLIC_FIRST_PARTY_ANALYTICS must be "consent" or "off". The unconditional "always" mode is no longer supported.')
+}
 
 const brandRoutes = experiment.compatibility.options.scaleBrands
   .filter((brand) => brand.landingPage)
@@ -33,8 +37,8 @@ export default defineNuxtConfig({
       gadsPriceLabel: '',
       metaPixelId: '',
       turnstileSiteKey: '',
-      /** Cookieless first-party funnel counter: "always" | "consent" (only after analytics consent) | "off". */
-      firstPartyAnalytics: 'always',
+      /** First-party funnel events require analytics consent, or can be switched off. */
+      firstPartyAnalytics,
     },
   },
   app: {

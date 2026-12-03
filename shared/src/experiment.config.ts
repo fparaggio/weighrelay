@@ -83,7 +83,7 @@ export interface ExperimentConfig {
   }
   problem: { title: string; items: ContentItem[] }
   howItWorks: { title: string; steps: ContentItem[]; note: string }
-  earlyAccess: { title: string; intro: string }
+  earlyAccess: { title: string; intro: string; savingLabel: string; retryLabel: string; partialNotice: string }
   compatibility: {
     stepLabel: string
     title: string
@@ -100,6 +100,7 @@ export interface ExperimentConfig {
       countrySuggested: string
       countryAll: string
       workaround: string
+      problemSignal: string
       measurements: string
       measurementsHint: string
       required: string
@@ -110,6 +111,7 @@ export interface ExperimentConfig {
       garminDevices: Option[]
       phones: Option[]
       workarounds: Option[]
+      problemSignals: Option[]
       measurements: ExclusiveOption[]
     }
     /** ISO 3166-1 alpha-2 codes listed first in the country select. */
@@ -187,19 +189,19 @@ export interface ExperimentConfig {
 }
 
 export const experiment: ExperimentConfig = {
-  experimentId: 'wr-2026-12-v1',
+  experimentId: 'wr-2026-12-v2',
   variant: 'a',
   product: { name: 'WeighRelay' },
   site: {
     defaultUrl: 'https://weighrelay.com',
-    themeColor: '#ffffff',
+    themeColor: '#0c302b',
   },
   legal: {
-    // TODO before launch: replace the placeholders below (they are shown on /privacy/ and /cookies/).
-    operatorName: '[Operator name]',
-    operatorAddress: '[Postal address]',
-    contactEmail: 'hello@weighrelay.com',
-    lastUpdated: '2 December 2026',
+    operatorName: 'greendata.solutions di Francesco Paraggio',
+    operatorAddress: 'Via Duomo 3, 84067 Santa Marina (SA), Italia',
+    // Confirm this mailbox is active before collecting personal data.
+    contactEmail: 'info@greendata.solutions',
+    lastUpdated: '3 December 2026',
     retention:
       'We keep survey answers and email addresses for the duration of the validation phase and delete them at the latest 12 months after it ends, unless you ask us to delete them earlier.',
   },
@@ -268,6 +270,9 @@ export const experiment: ExperimentConfig = {
   earlyAccess: {
     title: 'Get early access',
     intro: 'Three quick steps, under a minute. No payment, no commitment.',
+    savingLabel: 'Saving…',
+    retryLabel: 'Try again',
+    partialNotice: 'Device and price answers are saved as you submit each step, even if you do not leave an email.',
   },
   compatibility: {
     stepLabel: 'Step 1 of 3',
@@ -285,6 +290,7 @@ export const experiment: ExperimentConfig = {
       countrySuggested: 'Suggested',
       countryAll: 'All countries',
       workaround: 'How do you handle it today?',
+      problemSignal: 'Is getting your scale measurements into Garmin Connect a problem for you?',
       measurements: 'What would you most like to synchronize?',
       measurementsHint: 'Choose any.',
       required: 'required',
@@ -362,6 +368,11 @@ export const experiment: ExperimentConfig = {
         { id: 'third_party_app', label: 'A third-party sync app' },
         { id: 'other', label: 'Other' },
       ],
+      problemSignals: [
+        { id: 'yes', label: 'Yes' },
+        { id: 'somewhat', label: 'Somewhat' },
+        { id: 'no', label: 'No' },
+      ],
       measurements: [
         { id: 'weight', label: 'Weight' },
         { id: 'body_fat', label: 'Body fat' },
@@ -412,7 +423,7 @@ export const experiment: ExperimentConfig = {
     commentPlaceholder: 'For example your exact scale model, or which data matters most to you.',
     consentLabel:
       'Email me about {product} early access and whether my setup can be supported. I can unsubscribe at any time.',
-    consentTextVersion: 'c1',
+    consentTextVersion: 'c2',
     privacyLinkText: 'Privacy Policy',
     submitLabel: 'Join the early access list',
     submittingLabel: 'Sending…',
@@ -474,15 +485,15 @@ export const experiment: ExperimentConfig = {
     contact: 'Contact',
   },
   consent: {
-    version: 1,
+    version: 2,
     title: 'Your privacy choices',
-    body: 'With your permission we use {services} to see which ads and pages work. They set cookies and stay off unless you allow them. Either way, we count basic page interactions without cookies.',
+    body: 'With your permission we use {services} to understand visits and interest. Analytics and advertising stay off unless you allow them. You can answer the survey without accepting.',
     acceptAll: 'Accept all',
     rejectAll: 'Reject all',
     preferences: 'Preferences',
     save: 'Save choices',
     analyticsLabel: 'Analytics',
-    analyticsDescription: 'Google Analytics: visits, traffic sources and interactions with this page.',
+    analyticsDescription: 'Visits, traffic sources and interactions with this page ({services}).',
     adsLabel: 'Advertising',
     adsDescription: 'Conversion measurement for our ads ({adServices}): whether an ad led to a sign-up.',
     necessaryLabel: 'Strictly necessary',

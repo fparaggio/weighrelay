@@ -41,7 +41,7 @@ jobs:
           NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
           # Empty variables would override the defaults, so fall back explicitly.
           NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL || 'https://weighrelay.com' }}
-          NUXT_PUBLIC_FIRST_PARTY_ANALYTICS: ${{ vars.NUXT_PUBLIC_FIRST_PARTY_ANALYTICS || 'always' }}
+          NUXT_PUBLIC_FIRST_PARTY_ANALYTICS: ${{ vars.NUXT_PUBLIC_FIRST_PARTY_ANALYTICS || 'consent' }}
           NUXT_PUBLIC_GA4_ID: ${{ vars.NUXT_PUBLIC_GA4_ID }}
           NUXT_PUBLIC_GADS_ID: ${{ vars.NUXT_PUBLIC_GADS_ID }}
           NUXT_PUBLIC_GADS_SIGNUP_LABEL: ${{ vars.NUXT_PUBLIC_GADS_SIGNUP_LABEL }}

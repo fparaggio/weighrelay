@@ -5,7 +5,7 @@
  *
  * Destinations:
  *  1. First-party cookieless counter (POST /v1/events via sendBeacon), configurable with
- *     NUXT_PUBLIC_FIRST_PARTY_ANALYTICS = always | consent | off.
+ *     NUXT_PUBLIC_FIRST_PARTY_ANALYTICS = consent | off.
  *  2. Google Analytics 4: only after analytics consent and when NUXT_PUBLIC_GA4_ID is set.
  *  3. Google Ads conversions: only after advertising consent and when NUXT_PUBLIC_GADS_ID is set.
  *  4. Meta Pixel (Lead on signup): only after advertising consent and when NUXT_PUBLIC_META_PIXEL_ID is set.
@@ -63,6 +63,7 @@ const state = {
   ga4LandingSent: false,
   priceConversionSent: false,
   pageViews: 0,
+  firstPartyPageSent: false,
 }
 
 export function uuid(): string {
@@ -93,12 +94,16 @@ export const getConsent = (): ConsentChoice => state.consent
 export function startPageView(): void {
   state.pvId = uuid()
   state.firedThisPage.clear()
+  state.firstPartyPageSent = false
 }
 
 function beacon(name: TrackedEvent, params: EventParams): void {
   const s = state.settings
-  if (!s || s.firstPartyAnalytics === 'off') return
-  if (s.firstPartyAnalytics === 'consent' && !state.consent.analytics) return
+  if (!s || s.firstPartyAnalytics !== 'consent' || !state.consent.analytics) return
+  if (name === 'page_view') {
+    if (state.firstPartyPageSent) return
+    state.firstPartyPageSent = true
+  }
   const body = JSON.stringify({
     name,
     pv_id: state.pvId,
@@ -111,10 +116,11 @@ function beacon(name: TrackedEvent, params: EventParams): void {
   const url = `${s.apiBase}/v1/events`
   try {
     if (navigator.sendBeacon?.(url, body)) return
-  } catch {
-    // fall through to fetch
+  } catch (error) {
+    console.warn('Analytics beacon unavailable; trying fetch.', error)
   }
-  fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' }).catch(() => {})
+  fetch(url, { method: 'POST', body, keepalive: true, mode: 'no-cors', credentials: 'omit' })
+    .catch((error: unknown) => console.warn('Analytics event could not be sent.', error))
 }
 
 function adsConversion(label: string): boolean {
@@ -138,20 +144,23 @@ export function track(name: TrackedEvent, params: EventParams = {}): void {
     adsConversion(s.gadsSignupLabel)
     if (state.metaLoaded) window.fbq?.('track', 'Lead')
   }
-  if (name === 'price_option_selected' && !state.priceConversionSent) {
+  if (name === 'pricing_response_saved' && !state.priceConversionSent) {
     state.priceConversionSent = adsConversion(s.gadsPriceLabel)
   }
 }
 
 /** Fires an event at most once per page view (section views, scroll depth, form starts). */
-export function trackOncePerPage(name: TrackedEvent, params: EventParams = {}): void {
-  if (state.firedThisPage.has(name)) return
+export function trackOncePerPage(name: TrackedEvent, params: EventParams = {}): boolean {
+  const advertisingEvent = name === 'email_signup' || name === 'pricing_response_saved'
+  if (!state.consent.analytics && !(advertisingEvent && state.consent.ads)) return false
+  if (state.firedThisPage.has(name)) return true
   state.firedThisPage.add(name)
   track(name, params)
+  return true
 }
 
 function ga4PageView(): void {
-  if (!state.ga4Configured || !state.settings) return
+  if (!state.consent.analytics || !state.ga4Configured || !state.settings) return
   // The first GA4 page view carries the landing URL (with UTMs/gclid) and the original referrer,
   // even when consent was given after the visitor had already moved on, so attribution survives.
   const first = !state.ga4LandingSent
@@ -194,7 +203,7 @@ function ensureGtag(): Gtag {
       ad_personalization: 'denied',
     })
     window.gtag('js', new Date())
-    const firstId = state.settings!.ga4Id || state.settings!.gadsId
+    const firstId = state.consent.analytics && state.settings!.ga4Id ? state.settings!.ga4Id : state.settings!.gadsId
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(firstId)}`)
     state.gtagReady = true
   }
@@ -245,6 +254,7 @@ export function applyConsent(choice: ConsentChoice): void {
     }
   }
   if (choice.ads && s.metaPixelId && !state.metaLoaded) loadMetaPixel(s.metaPixelId)
+  if (choice.analytics && state.pageViews > 0) beacon('page_view', { title: document.title.slice(0, 100) })
 }
 
 /** Removes cookies set by Google/Meta tags after consent is withdrawn (the page is then reloaded). */

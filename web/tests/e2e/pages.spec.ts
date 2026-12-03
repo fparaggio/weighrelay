@@ -6,7 +6,7 @@ import { adminCsv, interceptTrackers, rejectCookies, uniqueEmail } from './helpe
 test('brand landing page is prerendered with the brand preselected', async ({ page, request }) => {
   // Server HTML (before JavaScript) already contains brand copy, SEO tags and the preselected brand.
   const html = await (await request.get('/sync/renpho/')).text()
-  expect(html).toContain('<title>Sync a Renpho scale to Garmin Connect | WeighRelay</title>')
+  expect(html).toContain(`<title>Sync a Renpho scale to Garmin Connect | ${experiment.product.name}</title>`)
   expect(html).toContain(`<link rel="canonical" href="${SITE}/sync/renpho/">`)
   expect(html).toMatch(/<input[^>]*value="renpho"[^>]*checked/)
 

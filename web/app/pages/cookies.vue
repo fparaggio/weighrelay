@@ -41,10 +41,11 @@ usePageSeo({
         data needed to tell people and bots apart.
       </p>
 
-      <h2>Cookieless counting</h2>
+      <h2>First-party counting (only with consent)</h2>
       <p>
-        Without using cookies or storing anything on your device, we count page views, section views, scroll depth and form steps. Each
+        If enabled, and only after you allow analytics, we count page views, section views, scroll depth and form steps without cookies. Each
         page view gets a random ID that exists only in memory. These counts are not linked to your email address.
+        Rejecting analytics does not stop you from submitting survey answers or joining the list.
       </p>
 
       <h2>Analytics (only with consent)</h2>

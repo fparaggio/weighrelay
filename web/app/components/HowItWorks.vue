@@ -3,14 +3,14 @@ const { experiment, t } = useExperiment()
 </script>
 
 <template>
-  <section id="how-it-works" aria-labelledby="how-title" class="py-16 sm:py-20">
+  <section id="how-it-works" aria-labelledby="how-title" class="py-16 sm:py-24">
     <div class="container-page">
       <h2 id="how-title" class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{{ t(experiment.howItWorks.title) }}</h2>
       <ol class="mt-10 grid gap-4 sm:grid-cols-3 sm:gap-6" role="list">
-        <li v-for="(step, index) in experiment.howItWorks.steps" :key="step.title" class="relative rounded-2xl border border-slate-200 p-6">
+        <li v-for="(step, index) in experiment.howItWorks.steps" :key="step.title" class="relative rounded-3xl bg-mist/60 p-6 sm:p-7">
           <div class="flex items-center gap-3">
-            <span class="grid size-9 place-items-center rounded-full bg-accent-700 text-sm font-bold text-white">{{ index + 1 }}</span>
-            <AppIcon :name="step.icon" class="size-6 text-slate-400" />
+            <span class="text-4xl font-light tracking-tight text-accent-800">0{{ index + 1 }}</span>
+            <AppIcon :name="step.icon" class="ml-auto size-7 text-accent-700" />
           </div>
           <h3 class="mt-5 text-lg font-semibold text-slate-900">{{ t(step.title) }}</h3>
           <p class="mt-2 leading-7 text-slate-600">{{ t(step.body) }}</p>

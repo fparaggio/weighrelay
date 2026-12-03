@@ -14,6 +14,7 @@ function snapshot(p: ResponsePayload, now: string): Row {
   return {
     updated_at: now,
     last_stage: p.stage,
+    problem_signal: a.problem_signal,
     scale_brand: a.scale_brand,
     prefill_brand: p.prefill_brand,
     scale_model: a.scale_model,
@@ -133,7 +134,8 @@ function mergeIntoExisting(db: D1Database, targetId: string, p: ResponsePayload,
         comment = COALESCE(?16, comment),
         contact_consent = 1,
         consent_text_version = ?17,
-        signup_count = signup_count + 1
+        signup_count = signup_count + 1,
+        problem_signal = COALESCE(?18, problem_signal)
       WHERE id = ?1 AND status = 'signup'`,
     )
     .bind(
@@ -154,6 +156,7 @@ function mergeIntoExisting(db: D1Database, targetId: string, p: ResponsePayload,
       a.price_order.length ? JSON.stringify(a.price_order) : null,
       p.comment,
       p.consent_text_version,
+      a.problem_signal,
     )
 }
 

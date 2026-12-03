@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatPrice, type Option, type PriceOption } from '@weighrelay/shared'
-import { track } from '~/utils/analytics'
+import { track, trackOncePerPage } from '~/utils/analytics'
 
 const emit = defineEmits<{ done: [] }>()
 const { experiment, t } = useExperiment()
@@ -25,33 +25,59 @@ const items = computed(() =>
 const paidItems = computed(() => items.value.filter((i) => i.kind === 'paid'))
 const otherItems = computed(() => items.value.filter((i) => i.kind === 'other'))
 
-const status = ref<'idle' | 'saved'>('idle')
-let timer: ReturnType<typeof setTimeout> | undefined
+const status = ref<'idle' | 'saving' | 'saved' | 'error'>('idle')
+const saveError = ref('')
+let revision = 0
+let pending: Promise<boolean> | null = null
 
-function select(id: string) {
-  answers.value.price_choice = id
-  status.value = 'idle'
+function priceParams(id: string) {
   const paid = p.paidOptions.find((o) => o.id === id)
-  track('price_option_selected', {
+  return {
     price_option: id,
     price_position: priceOrder.value.indexOf(id) + 1,
     price_amount: paid ? paid.amountCents / 100 : 0,
     currency: p.currency,
-  })
-  clearTimeout(timer)
-  timer = setTimeout(async () => {
-    const result = await save('pricing')
-    if (result.ok) status.value = 'saved'
-  }, 800)
+  }
 }
-onBeforeUnmount(() => clearTimeout(timer))
+
+function persist(): Promise<boolean> {
+  const id = answers.value.price_choice
+  if (!id) return Promise.resolve(true)
+  const current = ++revision
+  status.value = 'saving'
+  pending = save('pricing').then((result) => {
+    if (current !== revision) return false
+    if (!result.ok) {
+      status.value = 'error'
+      saveError.value = result.error === 'rate_limited' ? experiment.signup.errors.rateLimited : experiment.signup.errors.network
+      return false
+    }
+    status.value = 'saved'
+    trackOncePerPage('pricing_response_saved', priceParams(id))
+    return true
+  })
+  return pending
+}
+
+function select(id: string) {
+  answers.value.price_choice = id
+  track('price_option_selected', priceParams(id))
+  void persist()
+}
+
+async function continueToSignup() {
+  if (status.value === 'error') {
+    if (!(await persist())) return
+  } else if (pending && !(await pending)) return
+  emit('done')
+}
 
 const optionClass =
   'relative flex cursor-pointer rounded-2xl border border-slate-300 bg-white transition-colors hover:border-slate-400 has-[:checked]:border-accent-700 has-[:checked]:bg-accent-50 has-[:checked]:ring-1 has-[:checked]:ring-accent-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-700'
 </script>
 
 <template>
-  <section id="pricing" ref="section" aria-labelledby="pricing-title" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+  <section id="pricing" ref="section" aria-labelledby="pricing-title" class="survey-card">
     <p class="text-sm font-medium text-slate-500">{{ p.stepLabel }}</p>
     <h2 id="pricing-title" tabindex="-1" class="mt-1 text-2xl font-bold tracking-tight text-slate-950 focus:outline-none sm:text-3xl">
       {{ t(p.title) }}
@@ -100,8 +126,8 @@ const optionClass =
     </p>
 
     <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-      <button type="button" class="btn-secondary w-full sm:w-auto" @click="emit('done')">
-        {{ p.continueLabel }}
+      <button type="button" :disabled="status === 'saving'" class="btn-secondary w-full sm:w-auto" @click="continueToSignup">
+        {{ status === 'saving' ? experiment.earlyAccess.savingLabel : p.continueLabel }}
         <AppIcon name="arrow" class="size-5" />
       </button>
       <p class="text-sm text-slate-600" role="status">
@@ -109,6 +135,10 @@ const optionClass =
           <AppIcon name="check" class="size-4 text-accent-700" />{{ t(p.savedMessage) }}
         </span>
       </p>
+    </div>
+    <div v-if="status === 'error'" class="mt-3">
+      <p role="alert" class="field-error">{{ saveError }}</p>
+      <button type="button" class="mt-2 min-h-11 font-semibold text-accent-800 underline" @click="persist">{{ experiment.earlyAccess.retryLabel }}</button>
     </div>
   </section>
 </template>

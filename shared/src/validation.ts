@@ -18,6 +18,7 @@ export const STAGES = ['compatibility', 'pricing', 'signup'] as const
 export type Stage = (typeof STAGES)[number]
 
 export interface SurveyAnswers {
+  problem_signal: 'yes' | 'somewhat' | 'no' | null
   scale_brand: string | null
   scale_model: string | null
   garmin_device: string | null
@@ -234,7 +235,10 @@ function parsePath(value: unknown): string {
 
 function parseAnswers(value: unknown): SurveyAnswers {
   if (!isRecord(value)) fail('answers')
+  const problem = value.problem_signal
+  if (!isEmpty(problem) && problem !== 'yes' && problem !== 'somewhat' && problem !== 'no') fail('problem_signal')
   return {
+    problem_signal: isEmpty(problem) ? null : problem,
     scale_brand: optSlug(value.scale_brand, 'scale_brand'),
     scale_model: cleanText(value.scale_model, LIMITS.scaleModel, 'scale_model'),
     garmin_device: optSlug(value.garmin_device, 'garmin_device'),
